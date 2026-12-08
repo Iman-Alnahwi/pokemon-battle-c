@@ -1,0 +1,58 @@
+#ifndef POKEMON_H
+#define POKEMON_H
+
+typedef struct {
+    char atkName[30];
+    char defName[30];
+    double multiplier;
+} TypeEffect;
+
+typedef struct {
+    char name[30];
+    TypeEffect effects[19]; // 18 types + None
+} Type;
+
+typedef enum {
+    PHYSICAL,
+    SPECIAL
+} Category;
+
+typedef struct {
+    char name[30];
+    Type type;
+    Category category;
+    double power;
+    int range;
+} Move;
+
+typedef struct {
+    int x; // column
+    int y; // row
+} Position;
+
+typedef struct {
+    char name[30];
+    Type types[2];
+    double maxHP;
+    double currentHP;
+    int attack;
+    int defense;
+    int spAtk;
+    int spDef;
+    int speed;
+    Move moves[4];
+} Pokemon;
+
+typedef struct {
+    char name[30];
+    Pokemon Pokemons[6];
+    int currentIndex;
+    Position position;
+} Player;
+
+typedef struct {
+    int roundNumber;
+    char summary[200];
+} RoundLog;
+
+#endif
