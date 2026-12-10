@@ -55,4 +55,12 @@ typedef struct {
     char summary[200];
 } RoundLog;
 
+// helperFunctions.c
+void removeNewline(char text[]);
+void getWord(char line[], int *pos, char word[]);
+double textToDouble(char text[]);
+
+// initialize.c
+int initializeTypes(Type types[]);
+
 #endif
