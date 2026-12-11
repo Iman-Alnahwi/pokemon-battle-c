@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "pokemon.h"
 
@@ -18,25 +19,15 @@ int initializeTypes(Type types[])
 
     for (t = 0; t < 18; t++)
     {
-        // first line of each group is the attacking type
-        if (fgets(line, sizeof(line), file) == NULL)
-        {
-            printf("Error: types.txt is not complete\n");
-            fclose(file);
-            return 0;
-        }
+        // type name
+        fgets(line, sizeof(line), file);
         removeNewline(line);
         strcpy(types[t].name, line);
 
-        // next 18 lines: defending type and multiplier
+        // the 18 lines under it
         for (e = 0; e < 18; e++)
         {
-            if (fgets(line, sizeof(line), file) == NULL)
-            {
-                printf("Error: types.txt is not complete\n");
-                fclose(file);
-                return 0;
-            }
+            fgets(line, sizeof(line), file);
             removeNewline(line);
 
             pos = 0;
@@ -53,7 +44,7 @@ int initializeTypes(Type types[])
 
     fclose(file);
 
-    // None type, multiplier is 1 for everything
+    // add None at the end, all 1
     strcpy(types[18].name, "None");
     for (e = 0; e < 19; e++)
     {
@@ -62,5 +53,87 @@ int initializeTypes(Type types[])
         types[18].effects[e].multiplier = 1;
     }
 
+    return 1;
+}
+
+int initializeMoves(Move **moves, int *moveCount, Type types[])
+{
+    FILE *file;
+    Move *list;
+    char line[100];
+    char word[30];
+    int count = 0;
+    int i, pos, t;
+
+    file = fopen("moves.txt", "r");
+    if (file == NULL)
+    {
+        printf("Error: could not open moves.txt\n");
+        return 0;
+    }
+
+    // count lines first so i know the size for malloc
+    while (fgets(line, sizeof(line), file) != NULL)
+    {
+        count++;
+    }
+    fclose(file);
+
+    list = (Move*)malloc(count * sizeof(Move));
+    if (list == NULL)
+    {
+        printf("Error: not enough memory for moves\n");
+        return 0;
+    }
+
+    // open again to go back to the start
+    file = fopen("moves.txt", "r");
+    if (file == NULL)
+    {
+        printf("Error: could not open moves.txt\n");
+        free(list);
+        list = NULL;
+        return 0;
+    }
+
+    for (i = 0; i < count; i++)
+    {
+        fgets(line, sizeof(line), file);
+        removeNewline(line);
+        pos = 0;
+
+        getWord(line, &pos, list[i].name);
+
+        // look for the type
+        getWord(line, &pos, word);
+        for (t = 0; t < 18; t++)
+        {
+            if (strcmp(types[t].name, word) == 0)
+            {
+                break;
+            }
+        }
+        list[i].type = types[t];
+
+        getWord(line, &pos, word);
+        if (strcmp(word, "Physical") == 0)
+        {
+            list[i].category = PHYSICAL;
+            list[i].range = 2;
+        }
+        else
+        {
+            list[i].category = SPECIAL;
+            list[i].range = 4;
+        }
+
+        getWord(line, &pos, word);
+        list[i].power = textToDouble(word);
+    }
+
+    fclose(file);
+
+    *moves = list;
+    *moveCount = count;
     return 1;
 }

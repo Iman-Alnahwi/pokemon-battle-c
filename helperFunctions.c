@@ -15,7 +15,7 @@ void removeNewline(char text[])
     }
 }
 
-// copies the next word from line into word, starting at *pos
+// gets one word, pos remembers where i stopped
 void getWord(char line[], int *pos, char word[])
 {
     int i = 0;
@@ -34,7 +34,7 @@ void getWord(char line[], int *pos, char word[])
     word[i] = '\0';
 }
 
-// turns text like "0.5" or "40.0" into a number
+// "0.5" -> 0.5
 double textToDouble(char text[])
 {
     double result = 0;

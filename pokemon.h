@@ -62,5 +62,6 @@ double textToDouble(char text[]);
 
 // initialize.c
 int initializeTypes(Type types[]);
+int initializeMoves(Move **moves, int *moveCount, Type types[]);
 
 #endif
