@@ -65,5 +65,7 @@ int findType(Type types[], char name[]);
 int initializeTypes(Type types[]);
 int initializeMoves(Move **moves, int *moveCount, Type types[]);
 int initializePokemons(Pokemon **pokemons, int *pokemonCount, Type types[], Move moves[], int moveCount);
+void initializePlayer(Player *player, char name[], Pokemon pokemons[], int pokemonCount, int x, int y);
+int initialize(Type types[], Move **moves, int *moveCount, Pokemon **pokemons, int *pokemonCount, Player *player1, Player *player2);
 
 #endif

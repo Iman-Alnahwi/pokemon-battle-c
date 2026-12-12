@@ -217,16 +217,14 @@ int initializePokemons(Pokemon **pokemons, int *pokemonCount, Type types[], Move
             r = rand() % moveCount;
 
             found = 0;
-            for (k = 0; k < j; k++)
-            {
+            for (k = 0; k < j; k++){
                 if (chosen[k] == r)
                 {
                     found = 1;
                 }
             }
 
-            if (found == 0)
-            {
+            if (found == 0){
                 chosen[j] = r;
                 list[i].moves[j] = moves[r];
                 j++;
@@ -238,5 +236,56 @@ int initializePokemons(Pokemon **pokemons, int *pokemonCount, Type types[], Move
 
     *pokemons = list;
     *pokemonCount = count;
+    return 1;
+}
+
+void initializePlayer(Player *player, char name[],
+     Pokemon pokemons[], int pokemonCount, int x, int y)
+{
+    int chosen[6];
+    int j, k, r, found;
+
+    strcpy(player->name, name);
+
+    // pick 6 random pokemons, no repeats
+    j = 0;
+    while (j < 6){
+        r = rand() % pokemonCount;
+
+        found = 0;
+        for (k = 0; k < j; k++){
+            if (chosen[k] == r){
+                found = 1;
+            }
+        }
+
+        if (found == 0){
+            chosen[j] = r;
+            player->Pokemons[j] = pokemons[r];
+            j++;
+        }
+    }
+
+    player->currentIndex = 1;
+    player->position.x = x;
+    player->position.y = y;
+}
+
+int initialize(Type types[], Move **moves, int *moveCount,
+     Pokemon **pokemons, int *pokemonCount, Player *player1, Player *player2)
+{
+    if(initializeTypes(types)== 0){
+        return 0;
+    }
+    if(initializeMoves(moves, moveCount, types)== 0){
+        return 0;
+    }
+    if(initializePokemons(pokemons, pokemonCount, types, *moves, *moveCount)== 0){
+        return 0;
+    }
+
+    initializePlayer(player1, "Player 1", *pokemons, *pokemonCount, 0, 4);
+    initializePlayer(player2, "Player 2", *pokemons, *pokemonCount, 9, 4);
+
     return 1;
 }
