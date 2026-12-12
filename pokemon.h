@@ -59,9 +59,11 @@ typedef struct {
 void removeNewline(char text[]);
 void getWord(char line[], int *pos, char word[]);
 double textToDouble(char text[]);
+int findType(Type types[], char name[]);
 
 // initialize.c
 int initializeTypes(Type types[]);
 int initializeMoves(Move **moves, int *moveCount, Type types[]);
+int initializePokemons(Pokemon **pokemons, int *pokemonCount, Type types[], Move moves[], int moveCount);
 
 #endif

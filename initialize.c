@@ -104,15 +104,8 @@ int initializeMoves(Move **moves, int *moveCount, Type types[])
 
         getWord(line, &pos, list[i].name);
 
-        // look for the type
         getWord(line, &pos, word);
-        for (t = 0; t < 18; t++)
-        {
-            if (strcmp(types[t].name, word) == 0)
-            {
-                break;
-            }
-        }
+        t = findType(types, word);
         list[i].type = types[t];
 
         getWord(line, &pos, word);
@@ -135,5 +128,115 @@ int initializeMoves(Move **moves, int *moveCount, Type types[])
 
     *moves = list;
     *moveCount = count;
+    return 1;
+}
+
+int initializePokemons(Pokemon **pokemons, int *pokemonCount, Type types[], Move moves[], int moveCount)
+{
+    FILE *file;
+    Pokemon *list;
+    char line[100];
+    char word[30];
+    int count = 0;
+    int chosen[4];
+    int i, j, k, pos, t, r, found;
+
+    file = fopen("pokemon.txt", "r");
+    if (file == NULL)
+    {
+        printf("Error: could not open pokemon.txt\n");
+        return 0;
+    }
+
+    while (fgets(line, sizeof(line), file) != NULL)
+    {
+        count++;
+    }
+    fclose(file);
+
+    list = (Pokemon*)malloc(count * sizeof(Pokemon));
+    if (list == NULL)
+    {
+        printf("Error: not enough memory for pokemons\n");
+        return 0;
+    }
+
+    file = fopen("pokemon.txt", "r");
+    if (file == NULL)
+    {
+        printf("Error: could not open pokemon.txt\n");
+        free(list);
+        list = NULL;
+        return 0;
+    }
+
+    for (i = 0; i < count; i++)
+    {
+        fgets(line, sizeof(line), file);
+        removeNewline(line);
+        pos = 0;
+
+        getWord(line, &pos, list[i].name);
+
+        // first type
+        getWord(line, &pos, word);
+        t = findType(types, word);
+        list[i].types[0] = types[t];
+
+        // second type, "-" means None
+        getWord(line, &pos, word);
+        if (strcmp(word, "-") == 0)
+        {
+            t = 18;
+        }
+        else
+        {
+            t = findType(types, word);
+        }
+        list[i].types[1] = types[t];
+
+        getWord(line, &pos, word);
+        list[i].maxHP = textToDouble(word);
+        list[i].currentHP = list[i].maxHP;
+
+        getWord(line, &pos, word);
+        list[i].attack = (int)textToDouble(word);
+        getWord(line, &pos, word);
+        list[i].defense = (int)textToDouble(word);
+        getWord(line, &pos, word);
+        list[i].spAtk = (int)textToDouble(word);
+        getWord(line, &pos, word);
+        list[i].spDef = (int)textToDouble(word);
+        getWord(line, &pos, word);
+        list[i].speed = (int)textToDouble(word);
+
+        // pick 4 random moves, no repeats
+        j = 0;
+        while (j < 4)
+        {
+            r = rand() % moveCount;
+
+            found = 0;
+            for (k = 0; k < j; k++)
+            {
+                if (chosen[k] == r)
+                {
+                    found = 1;
+                }
+            }
+
+            if (found == 0)
+            {
+                chosen[j] = r;
+                list[i].moves[j] = moves[r];
+                j++;
+            }
+        }
+    }
+
+    fclose(file);
+
+    *pokemons = list;
+    *pokemonCount = count;
     return 1;
 }

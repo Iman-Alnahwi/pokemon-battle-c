@@ -1,3 +1,4 @@
+#include <string.h>
 #include "pokemon.h"
 
 void removeNewline(char text[])
@@ -59,4 +60,20 @@ double textToDouble(char text[])
     }
 
     return result;
+}
+
+// returns where the type is in the array
+int findType(Type types[], char name[])
+{
+    int t;
+
+    for (t = 0; t < 18; t++)
+    {
+        if (strcmp(types[t].name, name) == 0)
+        {
+            break;
+        }
+    }
+
+    return t;
 }
