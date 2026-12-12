@@ -71,5 +71,7 @@ int initialize(Type types[], Move **moves, int *moveCount, Pokemon **pokemons, i
 // game.c
 int calculateDistance(Position p1, Position p2);
 void printBoard(Player *player1, Player *player2);
+void doAttack(Player *attacker, Player *defender, int m);
+void applyDamage(Player *player1, Player *player2, int move1, int move2);
 
 #endif
