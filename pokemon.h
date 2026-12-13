@@ -73,5 +73,10 @@ int calculateDistance(Position p1, Position p2);
 void printBoard(Player *player1, Player *player2);
 void doAttack(Player *attacker, Player *defender, int m);
 void applyDamage(Player *player1, Player *player2, int move1, int move2);
+int chooseMove(Player *player);
+int choosePokemon(Player *player);
+Position chooseCell(Player *player, Player *other);
+void nextPokemon(Player *player);
+void Round(Player *player1, Player *player2);
 
 #endif

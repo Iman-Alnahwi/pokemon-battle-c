@@ -112,3 +112,149 @@ void applyDamage(Player *player1, Player *player2, int move1, int move2)
             doAttack(player1, player2, move1);
     }
 }
+
+// returns 1 to 4
+int chooseMove(Player *player)
+{
+    int i, m;
+    int a = player->currentIndex;
+
+    do
+    {
+        for (i = 0; i < 4; i++)
+            printf("%d - %s (range %d)\n", i + 1, player->Pokemons[a].moves[i].name, player->Pokemons[a].moves[i].range);
+        printf("Please select a move: ");
+        scanf("%d", &m);
+    } while (m < 1 || m > 4);
+
+    return m;
+}
+
+// returns the index 0 to 5
+int choosePokemon(Player *player)
+{
+    int i, p;
+
+    do
+    {
+        // only the ones still alive
+        for (i = 0; i < 6; i++)
+        {
+            if (player->Pokemons[i].currentHP > 0)
+                printf("%d - %s\n", i + 1, player->Pokemons[i].name);
+        }
+        printf("Please select a Pokemon to switch: ");
+        scanf("%d", &p);
+    } while (p < 1 || p > 6 || player->Pokemons[p - 1].currentHP <= 0);
+
+    return p - 1;
+}
+
+Position chooseCell(Player *player, Player *other)
+{
+    Position cell;
+    int ok = 0;
+
+    while (ok == 0)
+    {
+        printf("Please enter target x and y: ");
+        scanf("%d %d", &cell.x, &cell.y);
+
+        if (cell.x < 0 || cell.x > 9 || cell.y < 0 || cell.y > 9)
+            printf("This cell is outside the board\n");
+        else if (cell.x == other->position.x && cell.y == other->position.y)
+            printf("The other Pokemon is in this cell\n");
+        else if (calculateDistance(player->position, cell) < 1 || calculateDistance(player->position, cell) > 3)
+            printf("You can only move 1 to 3 cells\n");
+        else
+            ok = 1;
+    }
+
+    return cell;
+}
+
+// if the pokemon fainted take the first one still alive
+void nextPokemon(Player *player)
+{
+    int i;
+
+    if (player->Pokemons[player->currentIndex].currentHP <= 0)
+    {
+        printf("%s fainted!\n", player->Pokemons[player->currentIndex].name);
+        for (i = 0; i < 6; i++)
+        {
+            if (player->Pokemons[i].currentHP > 0)
+            {
+                player->currentIndex = i;
+                break;
+            }
+        }
+    }
+}
+
+void Round(Player *player1, Player *player2)
+{
+    int choice1, choice2;
+    int move1 = 0;
+    int move2 = 0;
+    Position cell1, cell2;
+
+    printBoard(player1, player2);
+
+    do
+    {
+        printf("Player 1 choose:\n1 - Attack\n2 - Change Pokemon\n3 - Move\n");
+        scanf("%d", &choice1);
+    } while (choice1 < 1 || choice1 > 3);
+
+    do
+    {
+        printf("Player 2 choose:\n1 - Attack\n2 - Change Pokemon\n3 - Move\n");
+        scanf("%d", &choice2);
+    } while (choice2 < 1 || choice2 > 3);
+
+    if (choice1 == 1)
+        move1 = chooseMove(player1);
+    if (choice1 == 2)
+        player1->currentIndex = choosePokemon(player1);
+    if (choice1 == 3)
+        cell1 = chooseCell(player1, player2);
+
+    if (choice2 == 1)
+        move2 = chooseMove(player2);
+    if (choice2 == 2)
+        player2->currentIndex = choosePokemon(player2);
+    if (choice2 == 3)
+        cell2 = chooseCell(player2, player1);
+
+    // faster one moves first
+    if (player1->Pokemons[player1->currentIndex].speed >= player2->Pokemons[player2->currentIndex].speed)
+    {
+        if (choice1 == 3)
+            player1->position = cell1;
+        if (choice2 == 3)
+        {
+            if (cell2.x == player1->position.x && cell2.y == player1->position.y)
+                printf("Player 2 can't move there\n");
+            else
+                player2->position = cell2;
+        }
+    }
+    else
+    {
+        if (choice2 == 3)
+            player2->position = cell2;
+        if (choice1 == 3)
+        {
+            if (cell1.x == player2->position.x && cell1.y == player2->position.y)
+                printf("Player 1 can't move there\n");
+            else
+                player1->position = cell1;
+        }
+    }
+
+    applyDamage(player1, player2, move1, move2);
+
+    nextPokemon(player1);
+    nextPokemon(player2);
+}
