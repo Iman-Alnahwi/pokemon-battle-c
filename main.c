@@ -11,7 +11,8 @@ int main(void)
     Player Player1;
     Player Player2;
 
-    initialize(Types, &Moves, &moveCount, &Pokemons, &pokemonCount, &Player1, &Player2);
+    if (initialize(Types, &Moves, &moveCount, &Pokemons, &pokemonCount, &Player1, &Player2) == 1)
+        game(&Player1, &Player2);
 
     return 0;
 }

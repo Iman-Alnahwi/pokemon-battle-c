@@ -60,6 +60,8 @@ void removeNewline(char text[]);
 void getWord(char line[], int *pos, char word[]);
 double textToDouble(char text[]);
 int findType(Type types[], char name[]);
+void addText(char summary[], char text[]);
+void numberToText(int number, char text[]);
 
 // initialize.c
 int initializeTypes(Type types[]);
@@ -71,12 +73,15 @@ int initialize(Type types[], Move **moves, int *moveCount, Pokemon **pokemons, i
 // game.c
 int calculateDistance(Position p1, Position p2);
 void printBoard(Player *player1, Player *player2);
-void doAttack(Player *attacker, Player *defender, int m);
-void applyDamage(Player *player1, Player *player2, int move1, int move2);
+void doAttack(Player *attacker, Player *defender, int m, char summary[]);
+void applyDamage(Player *player1, Player *player2, int move1, int move2, char summary[]);
 int chooseMove(Player *player);
 int choosePokemon(Player *player);
 Position chooseCell(Player *player, Player *other);
-void nextPokemon(Player *player);
-void Round(Player *player1, Player *player2);
+void nextPokemon(Player *player, char summary[]);
+void addMove(Player *player, char summary[]);
+void Round(Player *player1, Player *player2, RoundLog *log, int number);
+int hasAlive(Player *player);
+void game(Player *player1, Player *player2);
 
 #endif

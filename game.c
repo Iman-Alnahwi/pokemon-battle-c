@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "pokemon.h"
 
@@ -47,7 +48,7 @@ void printBoard(Player *player1, Player *player2)
 }
 
 // attacker hits defender with move number m (1 to 4)
-void doAttack(Player *attacker, Player *defender, int m)
+void doAttack(Player *attacker, Player *defender, int m, char summary[])
 {
     int a = attacker->currentIndex;
     int d = defender->currentIndex;
@@ -60,10 +61,13 @@ void doAttack(Player *attacker, Player *defender, int m)
     double stab = 1;
     double damage;
     int t;
+    char number[20];
 
     if (distance > move.range)
     {
         printf("%s is out of range! (distance %d, range %d)\n", move.name, distance, move.range);
+        addText(summary, move.name);
+        addText(summary, " was out of range. ");
     }
     else
     {
@@ -89,27 +93,36 @@ void doAttack(Player *attacker, Player *defender, int m)
 
         damage = move.power * atk / def * effect1 * effect2 * stab;
         defender->Pokemons[d].currentHP = defender->Pokemons[d].currentHP - damage;
-        printf("%s used %s (%.0f damage)\n", attacker->Pokemons[a].name, move.name, damage);
+        printf("%s used %s (%d damage)\n", attacker->Pokemons[a].name, move.name, (int)damage);
+
+        // write what happened in the summary
+        addText(summary, attacker->Pokemons[a].name);
+        addText(summary, " used ");
+        addText(summary, move.name);
+        addText(summary, " (");
+        numberToText((int)damage, number);
+        addText(summary, number);
+        addText(summary, " damage). ");
     }
 }
 
 // 0 means the player is not attacking
-void applyDamage(Player *player1, Player *player2, int move1, int move2)
+void applyDamage(Player *player1, Player *player2, int move1, int move2, char summary[])
 {
     // faster one first, same speed then player 1
     if (player1->Pokemons[player1->currentIndex].speed >= player2->Pokemons[player2->currentIndex].speed)
     {
         if (move1 != 0)
-            doAttack(player1, player2, move1);
+            doAttack(player1, player2, move1, summary);
         if (move2 != 0 && player2->Pokemons[player2->currentIndex].currentHP > 0)
-            doAttack(player2, player1, move2);
+            doAttack(player2, player1, move2, summary);
     }
     else
     {
         if (move2 != 0)
-            doAttack(player2, player1, move2);
+            doAttack(player2, player1, move2, summary);
         if (move1 != 0 && player1->Pokemons[player1->currentIndex].currentHP > 0)
-            doAttack(player1, player2, move1);
+            doAttack(player1, player2, move1, summary);
     }
 }
 
@@ -174,13 +187,15 @@ Position chooseCell(Player *player, Player *other)
 }
 
 // if the pokemon fainted take the first one still alive
-void nextPokemon(Player *player)
+void nextPokemon(Player *player, char summary[])
 {
     int i;
 
     if (player->Pokemons[player->currentIndex].currentHP <= 0)
     {
         printf("%s fainted!\n", player->Pokemons[player->currentIndex].name);
+        addText(summary, player->Pokemons[player->currentIndex].name);
+        addText(summary, " fainted. ");
         for (i = 0; i < 6; i++)
         {
             if (player->Pokemons[i].currentHP > 0)
@@ -192,13 +207,32 @@ void nextPokemon(Player *player)
     }
 }
 
-void Round(Player *player1, Player *player2)
+// write the new place in the summary
+void addMove(Player *player, char summary[])
+{
+    char number[20];
+
+    addText(summary, player->Pokemons[player->currentIndex].name);
+    addText(summary, " moved to (");
+    numberToText(player->position.x, number);
+    addText(summary, number);
+    addText(summary, ",");
+    numberToText(player->position.y, number);
+    addText(summary, number);
+    addText(summary, "). ");
+}
+
+void Round(Player *player1, Player *player2, RoundLog *log, int number)
 {
     int choice1, choice2;
     int move1 = 0;
     int move2 = 0;
     Position cell1, cell2;
 
+    log->roundNumber = number;
+    log->summary[0] = '\0';
+
+    printf("\n--- Round %d ---\n", number);
     printBoard(player1, player2);
 
     do
@@ -216,14 +250,24 @@ void Round(Player *player1, Player *player2)
     if (choice1 == 1)
         move1 = chooseMove(player1);
     if (choice1 == 2)
+    {
         player1->currentIndex = choosePokemon(player1);
+        addText(log->summary, "Player 1 changed to ");
+        addText(log->summary, player1->Pokemons[player1->currentIndex].name);
+        addText(log->summary, ". ");
+    }
     if (choice1 == 3)
         cell1 = chooseCell(player1, player2);
 
     if (choice2 == 1)
         move2 = chooseMove(player2);
     if (choice2 == 2)
+    {
         player2->currentIndex = choosePokemon(player2);
+        addText(log->summary, "Player 2 changed to ");
+        addText(log->summary, player2->Pokemons[player2->currentIndex].name);
+        addText(log->summary, ". ");
+    }
     if (choice2 == 3)
         cell2 = chooseCell(player2, player1);
 
@@ -231,30 +275,99 @@ void Round(Player *player1, Player *player2)
     if (player1->Pokemons[player1->currentIndex].speed >= player2->Pokemons[player2->currentIndex].speed)
     {
         if (choice1 == 3)
+        {
             player1->position = cell1;
+            addMove(player1, log->summary);
+        }
         if (choice2 == 3)
         {
             if (cell2.x == player1->position.x && cell2.y == player1->position.y)
+            {
                 printf("Player 2 can't move there\n");
+                addText(log->summary, "Player 2 could not move. ");
+            }
             else
+            {
                 player2->position = cell2;
+                addMove(player2, log->summary);
+            }
         }
     }
     else
     {
         if (choice2 == 3)
+        {
             player2->position = cell2;
+            addMove(player2, log->summary);
+        }
         if (choice1 == 3)
         {
             if (cell1.x == player2->position.x && cell1.y == player2->position.y)
+            {
                 printf("Player 1 can't move there\n");
+                addText(log->summary, "Player 1 could not move. ");
+            }
             else
+            {
                 player1->position = cell1;
+                addMove(player1, log->summary);
+            }
         }
     }
 
-    applyDamage(player1, player2, move1, move2);
+    applyDamage(player1, player2, move1, move2, log->summary);
 
-    nextPokemon(player1);
-    nextPokemon(player2);
+    nextPokemon(player1, log->summary);
+    nextPokemon(player2, log->summary);
+}
+
+// 1 if the player still has a pokemon alive
+int hasAlive(Player *player)
+{
+    int i;
+
+    for (i = 0; i < 6; i++)
+    {
+        if (player->Pokemons[i].currentHP > 0)
+            return 1;
+    }
+    return 0;
+}
+
+void game(Player *player1, Player *player2)
+{
+    RoundLog *history = NULL;
+    RoundLog *temp;
+    int count = 0;
+    int i;
+
+    while (hasAlive(player1) == 1 && hasAlive(player2) == 1)
+    {
+        // make the history one bigger for this round
+        // temp so i don't lose history if realloc fails
+        temp = (RoundLog*)realloc(history, (count + 1) * sizeof(RoundLog));
+        if (temp == NULL)
+        {
+            printf("Not enough memory for the history\n");
+            free(history);
+            history = NULL;
+            return;
+        }
+        history = temp;
+        count++;
+
+        Round(player1, player2, &history[count - 1], count);
+    }
+
+    if (hasAlive(player1) == 1)
+        printf("\n%s wins!\n", player1->name);
+    else
+        printf("\n%s wins!\n", player2->name);
+
+    printf("\nBattle history:\n");
+    for (i = 0; i < count; i++)
+        printf("Round %d: %s\n", history[i].roundNumber, history[i].summary);
+
+    free(history);
+    history = NULL;
 }

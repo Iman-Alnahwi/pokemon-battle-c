@@ -77,3 +77,46 @@ int findType(Type types[], char name[])
 
     return t;
 }
+
+// puts text at the end of summary
+void addText(char summary[], char text[])
+{
+    int start = strlen(summary);
+    int i = 0;
+
+    while (text[i] != '\0')
+    {
+        summary[start + i] = text[i];
+        i++;
+    }
+    summary[start + i] = '\0';
+}
+
+// turns a number into text
+void numberToText(int number, char text[])
+{
+    char temp[20];
+    int i = 0;
+    int j = 0;
+
+    if (number == 0)
+    {
+        temp[i] = '0';
+        i++;
+    }
+    while (number > 0)
+    {
+        temp[i] = number % 10 + '0';
+        number = number / 10;
+        i++;
+    }
+
+    // the digits are backwards so flip them
+    while (i > 0)
+    {
+        i--;
+        text[j] = temp[i];
+        j++;
+    }
+    text[j] = '\0';
+}
