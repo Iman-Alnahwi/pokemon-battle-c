@@ -289,3 +289,12 @@ int initialize(Type types[], Move **moves, int *moveCount,
 
     return 1;
 }
+
+void freeMemory(Move **moves, Pokemon **pokemons)
+{
+    free(*moves);
+    *moves = NULL;
+
+    free(*pokemons);
+    *pokemons = NULL;
+}

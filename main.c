@@ -14,5 +14,7 @@ int main(void)
     if (initialize(Types, &Moves, &moveCount, &Pokemons, &pokemonCount, &Player1, &Player2) == 1)
         game(&Player1, &Player2);
 
+    freeMemory(&Moves, &Pokemons);
+
     return 0;
 }
